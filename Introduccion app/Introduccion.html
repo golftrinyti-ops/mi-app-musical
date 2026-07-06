@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>🎵 Mini Estudio de Ritmos - Karaoke</title>
+    <style>
+        /* Estilos generales para niños */
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fdfcfb 100%);
+            text-align: center;
+            padding: 40px;
+            margin: 0;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        h1 {
+            font-size: 3em;
+            color: #ff6b6b;
+            text-shadow: 2px 2px 0px #ffd93d;
+            margin-bottom: 10px;
+        }
+        
+        .subtitulo {
+            font-size: 1.2em;
+            color: #6c5ce7;
+            margin-bottom: 30px;
+        }
+        
+        /* Estilo para cada frase */
+        .frase {
+            font-size: 1.5em;
+            padding: 12px 20px;
+            margin: 10px auto;
+            border-radius: 15px;
+            transition: all 0.4s ease;
+            background: #f8f9fa;
+            border-left: 5px solid #ddd;
+            max-width: 90%;
+            cursor: default;
+        }
+        
+        /* Clase que se activa cuando suena esa parte */
+        .frase.activa {
+            background: #ffd93d !important;
+            border-left: 5px solid #ff6b6b !important;
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4);
+            font-weight: bold;
+            color: #2d3436 !important;
+        }
+        
+        /* Botones */
+        .btn {
+            background: #6c5ce7;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+            font-family: 'Comic Sans MS', cursive;
+        }
+        
+        .btn:hover {
+            transform: scale(1.1);
+            background: #a29bfe;
+        }
+        
+        .btn-play {
+            background: #00b894;
+        }
+        
+        .btn-play:hover {
+            background: #55efc4;
+        }
+        
+        .btn-stop {
+            background: #ff7675;
+        }
+        
+        .btn-stop:hover {
+            background: #ffa502;
+        }
+        
+        .btn-reset {
+            background: #fdcb6e;
+            color: #2d3436;
+        }
+        
+        .btn-reset:hover {
+            background: #ffeaa7;
+        }
+        
+        .emoji-grande {
+            font-size: 4em;
+            display: block;
+            margin: 10px 0;
+        }
+        
+        /* Reproductor de audio visible para depuración */
+        #audioPlayer {
+            width: 100%;
+            margin: 15px 0;
+        }
+        
+        /* Información de depuración */
+        .debug-info {
+            background: #f1f2f6;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.9em;
+            color: #636e72;
+            margin-top: 15px;
+        }
+        
+        .frase-preview {
+            display: inline-block;
+            padding: 5px 15px;
+            margin: 3px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            background: #dfe6e9;
+        }
+        
+        .frase-preview.activa-preview {
+            background: #ffd93d;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <span class="emoji-grande">🎵</span>
+    <h1>¡Crea tu propio ritmo!</h1>
+    <p class="subtitulo">🎧 Escucha la explicación y mira cómo se ilumina el texto</p>
+    
+    <!-- Botones de control -->
+    <button class="btn btn-play" onclick="reproducir()">▶️ Reproducir</button>
+    <button class="btn btn-stop" onclick="detener()">⏹️ Detener</button>
+    <button class="btn btn-reset" onclick="resetear()">🔄 Reiniciar</button>
+    
+    <!-- Reproductor de audio -->
+    <audio id="audioPlayer" controls>
+        <source src="estudio_ritmos.mp3" type="audio/mpeg">
+        Tu navegador no soporta el audio.
+    </audio>
+    
+    <!-- Frases que se iluminan con el audio -->
+    <div id="frases-container">
+        <div class="frase" data-index="0">🎪 ¡Bienvenido al mini estudio de ritmos!</div>
+        <div class="frase" data-index="1">🥁 Aquí puedes crear tus propias canciones</div>
+        <div class="frase" data-index="2">🎨 Solo presiona los botones de colores</div>
+        <div class="frase" data-index="3">🔊 Cada botón tiene un sonido diferente</div>
+        <div class="frase" data-index="4">🎹 Tambor, maracas, piano y campana</div>
+        <div class="frase" data-index="5">💾 Cuando termines, presiona 'Guardar'</div>
+        <div class="frase" data-index="6">▶️ Y luego 'Reproducir' para escuchar tu creación</div>
+        <div class="frase" data-index="7">🌟 ¡Es muy fácil y muy divertido!</div>
+        <div class="frase" data-index="8">🚀 ¡Anímate a crear tu primer ritmo hoy!</div>
+    </div>
+    
+    <!-- Información de depuración -->
+    <div class="debug-info">
+        <p>⏱️ Tiempo actual: <span id="tiempoActual">0.0</span>s | 
+        📊 Duración total: <span id="duracionTotal">0.0</span>s | 
+        📍 Frase activa: <span id="fraseActiva">Ninguna</span></p>
+        <div id="previewFrases"></div>
+    </div>
+</div>
+
+<script>
+    // ========================================
+    // 1. CONFIGURACIÓN DE TIEMPOS
+    // ========================================
+    // ¡AJUSTA ESTOS VALORES SEGÚN TU AUDIO!
+    // Escucha tu audio y anota en qué segundo empieza cada frase
+    const tiemposFrases = [
+        
+        { index: 0, inicio: 0.0, fin: 3.2 },    
+        { index: 1, inicio: 3.2, fin: 6.4 },     
+        { index: 2, inicio: 6.4, fin: 9.9 },     
+        { index: 3, inicio: 9.9, fin: 12.9 },    
+        { index: 4, inicio: 12.9, fin: 17.7 },  
+        { index: 5, inicio: 17.7, fin: 20.3 },   
+        { index: 6, inicio: 20.3, fin: 24.4 },   
+        { index: 7, inicio: 24.4, fin: 27.3 },   
+        { index: 8, inicio: 27.3, fin: 31.0 }  
+    ];
+    
+    // ========================================
+    // 2. ELEMENTOS DEL DOM
+    // ========================================
+    const audio = document.getElementById('audioPlayer');
+    const frases = document.querySelectorAll('.frase');
+    const tiempoActualSpan = document.getElementById('tiempoActual');
+    const duracionTotalSpan = document.getElementById('duracionTotal');
+    const fraseActivaSpan = document.getElementById('fraseActiva');
+    const previewFrasesDiv = document.getElementById('previewFrases');
+    let intervaloActualizacion = null;
+    
+    // ========================================
+    // 3. CREAR VISTA PREVIA DE FRASES
+    // ========================================
+    function crearPreview() {
+        previewFrasesDiv.innerHTML = '';
+        frases.forEach((f, i) => {
+            const span = document.createElement('span');
+            span.className = 'frase-preview';
+            span.id = 'preview-' + i;
+            span.textContent = (i + 1);
+            previewFrasesDiv.appendChild(span);
+        });
+    }
+    crearPreview();
+    
+    // ========================================
+    // 4. FUNCIÓN PRINCIPAL PARA ILUMINAR FRASES
+    // ========================================
+    function actualizarIluminacion() {
+        // Verificar que el audio esté reproduciéndose
+        if (audio.paused || audio.ended) {
+            return;
+        }
+        
+        const tiempoActual = audio.currentTime;
+        const duracion = audio.duration || 26;
+        
+        // Actualizar información de depuración
+        tiempoActualSpan.textContent = tiempoActual.toFixed(1);
+        duracionTotalSpan.textContent = duracion.toFixed(1);
+        
+        // PRIMERO: Desactivar TODAS las frases
+        frases.forEach(f => {
+            f.classList.remove('activa');
+        });
+        
+        // Actualizar preview
+        document.querySelectorAll('.frase-preview').forEach(p => {
+            p.classList.remove('activa-preview');
+        });
+        
+        // SEGUNDO: Buscar qué frase debe estar activa
+        let fraseEncontrada = -1;
+        for (let t of tiemposFrases) {
+            if (tiempoActual >= t.inicio && tiempoActual < t.fin) {
+                fraseEncontrada = t.index;
+                // Activar la frase correspondiente
+                frases[t.index].classList.add('activa');
+                // Activar preview
+                const preview = document.getElementById('preview-' + t.index);
+                if (preview) preview.classList.add('activa-preview');
+                break;
+            }
+        }
+        
+        // Actualizar texto de frase activa
+        if (fraseEncontrada >= 0) {
+            fraseActivaSpan.textContent = 'Frase ' + (fraseEncontrada + 1);
+            fraseActivaSpan.style.color = '#ff6b6b';
+        } else {
+            fraseActivaSpan.textContent = 'Ninguna';
+            fraseActivaSpan.style.color = '#636e72';
+        }
+        
+        // Si el audio terminó, limpiar todo
+        if (audio.ended) {
+            detener();
+            // Mostrar todas las frases como activas al final
+            frases.forEach(f => f.classList.add('activa'));
+            document.querySelectorAll('.frase-preview').forEach(p => {
+                p.classList.add('activa-preview');
+            });
+            fraseActivaSpan.textContent = '¡Completado! 🎉';
+            fraseActivaSpan.style.color = '#00b894';
+        }
+    }
+    
+    // ========================================
+    // 5. FUNCIONES DE CONTROL
+    // ========================================
+    function reproducir() {
+        // Reiniciar desde el principio
+        audio.currentTime = 0;
+        audio.play();
+        
+        // Limpiar intervalo anterior
+        if (intervaloActualizacion) {
+            clearInterval(intervaloActualizacion);
+            intervaloActualizacion = null;
+        }
+        
+        // Desactivar todas las frases primero
+        frases.forEach(f => f.classList.remove('activa'));
+        document.querySelectorAll('.frase-preview').forEach(p => {
+            p.classList.remove('activa-preview');
+        });
+        
+        // Iniciar actualización cada 100ms
+        intervaloActualizacion = setInterval(actualizarIluminacion, 100);
+        
+        // Evento cuando termina el audio
+        audio.onended = function() {
+            clearInterval(intervaloActualizacion);
+            intervaloActualizacion = null;
+            // Mostrar todas las frases como activas al final
+            frases.forEach(f => f.classList.add('activa'));
+            document.querySelectorAll('.frase-preview').forEach(p => {
+                p.classList.add('activa-preview');
+            });
+            fraseActivaSpan.textContent = '¡Completado! 🎉';
+            fraseActivaSpan.style.color = '#00b894';
+        };
+    }
+    
+    function detener() {
+        audio.pause();
+        if (intervaloActualizacion) {
+            clearInterval(intervaloActualizacion);
+            intervaloActualizacion = null;
+        }
+        // Quitar todas las iluminaciones
+        frases.forEach(f => f.classList.remove('activa'));
+        document.querySelectorAll('.frase-preview').forEach(p => {
+            p.classList.remove('activa-preview');
+        });
+        fraseActivaSpan.textContent = 'Detenido ⏹️';
+        fraseActivaSpan.style.color = '#ff7675';
+    }
+    
+    function resetear() {
+        detener();
+        audio.currentTime = 0;
+        tiempoActualSpan.textContent = '0.0';
+        fraseActivaSpan.textContent = 'Reiniciado 🔄';
+        fraseActivaSpan.style.color = '#fdcb6e';
+        // Quitar todas las iluminaciones
+        frases.forEach(f => f.classList.remove('activa'));
+        document.querySelectorAll('.frase-preview').forEach(p => {
+            p.classList.remove('activa-preview');
+        });
+    }
+    
+    // ========================================
+    // 6. INICIALIZACIÓN
+    // ========================================
+    // Mostrar duración cuando se carga el audio
+    audio.addEventListener('loadedmetadata', function() {
+        duracionTotalSpan.textContent = audio.duration.toFixed(1);
+    });
+    
+    // Si el usuario usa los controles nativos del audio
+    audio.addEventListener('play', function() {
+        if (!intervaloActualizacion) {
+            reproducir();
+        }
+    });
+    
+    audio.addEventListener('pause', function() {
+        detener();
+    });
+    
+    console.log('✅ Sistema de iluminación de frases cargado correctamente');
+    console.log('📝 Frases configuradas:', tiemposFrases.length);
+    console.log('🎯 Ajusta los tiempos en el array "tiemposFrases" si no coinciden con tu audio');
+</script>
+
+</body>
+</html>
